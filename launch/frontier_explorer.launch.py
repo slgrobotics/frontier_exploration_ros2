@@ -4,6 +4,7 @@ from typing import Any
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.actions import LogInfo
 from launch.actions import OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -25,7 +26,9 @@ def _parse_optional_bool(value: str, arg_name: str):
 
 def _create_frontier_actions(context):
     namespace = LaunchConfiguration("namespace")
-    params_file = LaunchConfiguration("params_file")
+    params_file = Path(LaunchConfiguration("params_file").perform(context)).absolute()
+    if not params_file.is_file():
+        raise RuntimeError(f"Parameter file does not exist or is not a file: {params_file}")
     use_sim_time = LaunchConfiguration("use_sim_time")
     log_level = LaunchConfiguration("log_level")
     autostart_value = LaunchConfiguration("autostart").perform(context)
@@ -66,7 +69,7 @@ def _create_frontier_actions(context):
         ],
     )
 
-    return [frontier_node]
+    return [LogInfo(msg=f"Frontier explorer parameter file: {params_file}"), frontier_node]
 
 
 def generate_launch_description():
