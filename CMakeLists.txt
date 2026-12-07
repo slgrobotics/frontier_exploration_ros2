@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.10)
 project(frontier_exploration_ros2)
 
 if(POLICY CMP0069)
@@ -44,10 +44,10 @@ target_include_directories(${PROJECT_NAME}_core PUBLIC
   $<INSTALL_INTERFACE:include>
 )
 target_compile_features(${PROJECT_NAME}_core PUBLIC cxx_std_17)
-ament_target_dependencies(${PROJECT_NAME}_core
-  action_msgs
-  geometry_msgs
-  nav_msgs
+target_link_libraries(${PROJECT_NAME}_core PUBLIC
+  action_msgs::action_msgs__rosidl_typesupport_cpp
+  geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
+  nav_msgs::nav_msgs__rosidl_typesupport_cpp
 )
 
 add_library(${PROJECT_NAME}_node
@@ -58,47 +58,37 @@ target_include_directories(${PROJECT_NAME}_node PUBLIC
   $<INSTALL_INTERFACE:include>
 )
 target_compile_features(${PROJECT_NAME}_node PUBLIC cxx_std_17)
-target_link_libraries(${PROJECT_NAME}_node
-  ${PROJECT_NAME}_core
-)
 rosidl_get_typesupport_target(cpp_typesupport_target ${PROJECT_NAME} "rosidl_typesupport_cpp")
-target_link_libraries(${PROJECT_NAME}_node
+target_link_libraries(${PROJECT_NAME}_node PUBLIC
+  ${PROJECT_NAME}_core
   ${cpp_typesupport_target}
-)
-ament_target_dependencies(${PROJECT_NAME}_node
-  action_msgs
-  geometry_msgs
-  nav2_msgs
-  nav_msgs
-  rclcpp
-  rclcpp_action
-  std_msgs
-  tf2
-  tf2_ros
-  visualization_msgs
+  action_msgs::action_msgs__rosidl_typesupport_cpp
+  geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
+  nav2_msgs::nav2_msgs__rosidl_typesupport_cpp
+  nav_msgs::nav_msgs__rosidl_typesupport_cpp
+  rclcpp::rclcpp
+  rclcpp_action::rclcpp_action
+  std_msgs::std_msgs__rosidl_typesupport_cpp
+  tf2::tf2
+  tf2_ros::tf2_ros
+  visualization_msgs::visualization_msgs__rosidl_typesupport_cpp
 )
 
 add_executable(frontier_explorer
   src/main.cpp
 )
 target_compile_features(frontier_explorer PUBLIC cxx_std_17)
-target_link_libraries(frontier_explorer
-  ${PROJECT_NAME}_core
+target_link_libraries(frontier_explorer PUBLIC
   ${PROJECT_NAME}_node
-)
-ament_target_dependencies(frontier_explorer
-  rclcpp
 )
 
 add_executable(frontier_exploration_ctl
   src/frontier_exploration_ctl.cpp
 )
 target_compile_features(frontier_exploration_ctl PUBLIC cxx_std_17)
-target_link_libraries(frontier_exploration_ctl
+target_link_libraries(frontier_exploration_ctl PUBLIC
   ${cpp_typesupport_target}
-)
-ament_target_dependencies(frontier_exploration_ctl
-  rclcpp
+  rclcpp::rclcpp
 )
 
 # Passive RViz debug observer. It links against the core library to reuse the
@@ -110,17 +100,15 @@ add_executable(frontier_debug_observer
   src/debug/debug_markers.cpp
 )
 target_compile_features(frontier_debug_observer PUBLIC cxx_std_17)
-target_link_libraries(frontier_debug_observer
+target_link_libraries(frontier_debug_observer PUBLIC
   ${PROJECT_NAME}_core
-)
-ament_target_dependencies(frontier_debug_observer
-  geometry_msgs
-  nav_msgs
-  rclcpp
-  std_msgs
-  tf2
-  tf2_ros
-  visualization_msgs
+  geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
+  nav_msgs::nav_msgs__rosidl_typesupport_cpp
+  rclcpp::rclcpp
+  std_msgs::std_msgs__rosidl_typesupport_cpp
+  tf2::tf2
+  tf2_ros::tf2_ros
+  visualization_msgs::visualization_msgs__rosidl_typesupport_cpp
 )
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
@@ -175,28 +163,12 @@ if(BUILD_TESTING)
   target_link_libraries(test_frontier_snapshot_and_search
     ${PROJECT_NAME}_core
   )
-  target_include_directories(test_frontier_snapshot_and_search PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-  )
-  ament_target_dependencies(test_frontier_snapshot_and_search
-    action_msgs
-    geometry_msgs
-    nav_msgs
-  )
 
   ament_add_gtest(test_preemption_flow
     test/test_preemption_flow.cpp
   )
   target_link_libraries(test_preemption_flow
     ${PROJECT_NAME}_core
-  )
-  target_include_directories(test_preemption_flow PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-  )
-  ament_target_dependencies(test_preemption_flow
-    action_msgs
-    geometry_msgs
-    nav_msgs
   )
 
   ament_add_gtest(test_qos_utils
@@ -205,11 +177,11 @@ if(BUILD_TESTING)
   target_include_directories(test_qos_utils PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
   )
-  ament_target_dependencies(test_qos_utils
-    action_msgs
-    geometry_msgs
-    nav_msgs
-    rclcpp
+  target_link_libraries(test_qos_utils
+    action_msgs::action_msgs__rosidl_typesupport_cpp
+    geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
+    nav_msgs::nav_msgs__rosidl_typesupport_cpp
+    rclcpp::rclcpp
   )
 
   ament_add_gtest(test_frontier_suppression
@@ -218,28 +190,12 @@ if(BUILD_TESTING)
   target_link_libraries(test_frontier_suppression
     ${PROJECT_NAME}_core
   )
-  target_include_directories(test_frontier_suppression PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-  )
-  ament_target_dependencies(test_frontier_suppression
-    action_msgs
-    geometry_msgs
-    nav_msgs
-  )
 
   ament_add_gtest(test_decision_map_and_mrtsp
     test/test_decision_map_and_mrtsp.cpp
   )
   target_link_libraries(test_decision_map_and_mrtsp
     ${PROJECT_NAME}_core
-  )
-  target_include_directories(test_decision_map_and_mrtsp PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-  )
-  ament_target_dependencies(test_decision_map_and_mrtsp
-    action_msgs
-    geometry_msgs
-    nav_msgs
   )
 
   ament_add_gtest(test_mrtsp_solver
@@ -248,38 +204,15 @@ if(BUILD_TESTING)
   target_link_libraries(test_mrtsp_solver
     ${PROJECT_NAME}_core
   )
-  target_include_directories(test_mrtsp_solver PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-  )
-  ament_target_dependencies(test_mrtsp_solver
-    action_msgs
-    geometry_msgs
-    nav_msgs
-  )
 
   ament_add_gtest(test_control_service_and_idle
     test/test_control_service_and_idle.cpp
   )
   target_link_libraries(test_control_service_and_idle
-    ${PROJECT_NAME}_core
     ${PROJECT_NAME}_node
-    ${cpp_typesupport_target}
   )
   target_include_directories(test_control_service_and_idle PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-  )
-  ament_target_dependencies(test_control_service_and_idle
-    action_msgs
-    geometry_msgs
-    nav2_msgs
-    nav_msgs
-    rclcpp
-    rclcpp_action
-    std_msgs
-    tf2
-    tf2_ros
-    visualization_msgs
   )
 endif()
 

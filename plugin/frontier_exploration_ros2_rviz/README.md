@@ -26,12 +26,13 @@ Build the core package first in the normal workspace flow, then build the RViz p
 explicitly from its nested `plugin/` base path:
 
 ```bash
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/lyrical/setup.bash
 cd ~/your_ros2_ws
+rosdep install --from-paths src src/frontier_exploration_ros2/plugin/frontier_exploration_ros2_rviz --ignore-src -y
 colcon build --packages-select frontier_exploration_ros2
+source install/setup.bash
 colcon build \
-  --base-paths src/frontier_exploration_ros2/plugin/frontier_exploration_ros2_rviz \
-  --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
+  --base-paths src/frontier_exploration_ros2/plugin/frontier_exploration_ros2_rviz
 source install/setup.bash
 ros2 launch frontier_exploration_ros2_rviz rviz_with_frontier_panel.launch.py
 ```

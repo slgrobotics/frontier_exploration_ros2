@@ -23,7 +23,7 @@ limitations under the License.
 #include <rcutils/logging.h>
 #include <rclcpp/duration.hpp>
 #include <std_msgs/msg/empty.hpp>
-#include <tf2/exceptions.h>
+#include <tf2/exceptions.hpp>
 
 #include <algorithm>
 #include <cctype>
@@ -45,6 +45,8 @@ namespace
 
 constexpr std::size_t kStartupMapRateSampleCount = 3;
 constexpr double kStartupMapRateStabilityTolerance = 0.25;
+// Allow DDS to deliver the control service response before destroying the service.
+constexpr auto kControlResponseGracePeriod = std::chrono::milliseconds(250);
 
 // Adapts Nav2 goal handle API to the core's transport-agnostic interface.
 class NavigateGoalHandleAdapter : public GoalHandleInterface
@@ -736,7 +738,7 @@ void FrontierExplorerNode::requestStopExplorationRuntime(
     if (pending_quit_after_stop_) {
       runtime_state_ = RuntimeState::SHUTDOWN_PENDING;
       deferred_shutdown_timer_ = this->create_wall_timer(
-        std::chrono::milliseconds(1),
+        kControlResponseGracePeriod,
         std::bind(&FrontierExplorerNode::deferredShutdownCallback, this));
     }
     return;
@@ -903,7 +905,7 @@ void FrontierExplorerNode::stopCompletionPollCallback()
   if (pending_quit_after_stop_) {
     runtime_state_ = RuntimeState::SHUTDOWN_PENDING;
     deferred_shutdown_timer_ = this->create_wall_timer(
-      std::chrono::milliseconds(1),
+      kControlResponseGracePeriod,
       std::bind(&FrontierExplorerNode::deferredShutdownCallback, this));
     return;
   }

@@ -82,7 +82,7 @@
 
 `frontier_exploration_ros2` is a powerful open-source autonomous exploration package built for modern mobile robots. It is fast, reliable, and designed to make autonomous exploration feel practical, polished, and ready for real-world use.
 
-Built and validated with ROS 2 Jazzy & Humble, it is still written with flexibility in mind. It fits naturally into Nav2-based projects, custom ROS 2 systems, and broader robotics workflows without making the exploration logic feel locked to a narrow setup.
+The package supports ROS 2 Lyrical, Jazzy, and Humble. It fits naturally into Nav2-based projects, custom ROS 2 systems, and broader robotics workflows without making the exploration logic feel locked to a narrow setup.
 
 More than a basic frontier package, it brings smarter exploration decisions and a stronger overall design. With map optimization before frontier detection, target ordering inspired by Minimum Ratio Traveling Salesman Problem (MRTSP), and an efficient modern C++ implementation, it offers a more capable and more refined exploration experience.
 
@@ -217,7 +217,7 @@ This **improves ordering quality significantly** without turning frontier select
 
 ## Status
 
-This package is written and tested for ROS 2 Jazzy & Humble. That target is explicit in the build, launch, and dependency surface, and future ports to other ROS 2 distributions can be considered on demand.
+The core package and optional RViz panel can be built on ROS 2 Lyrical (Ubuntu 26.04). The panel uses the Qt version exported by RViz, which uses Qt 6 on Lyrical.
 
 Even though the public deliverable is a ROS 2 package, the implementation is intentionally kept universal in structure. The exploration logic lives in a reusable C++ core, transport details stay at the node boundary, topic and QoS contracts are explicit, and completion handling remains external instead of being tied to a project-specific workflow.
 
@@ -268,7 +268,7 @@ The TurtleBot3 Waffle Pi is also a relatively small and slow robot, so parameter
 
 ## Design Goals
 
-- Provide a C++ exploration package that is fast, predictable, and easy to integrate into real robotics systems, with a verified ROS 2 Jazzy path.
+- Provide a C++ exploration package that is fast, predictable, and easy to integrate into real robotics systems, with support for ROS 2 Lyrical.
 - Keep WFD-style frontier extraction while improving frontier quality and exploration ordering through pre-WFD map optimization and MRTSP-based selection.
 - Use a single MRTSP-style global ordering path with predictable dispatch semantics.
 - Improve **MRTSP route quality** with **bounded-horizon Dynamic Programming** while keeping target selection lightweight for repeated replanning.

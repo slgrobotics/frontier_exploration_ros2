@@ -1,4 +1,4 @@
-name: Jazzy Build
+name: ROS 2 Build
 
 on:
   push:
@@ -16,32 +16,36 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     container:
-      image: ros:jazzy-ros-base-noble
+      image: ${{ matrix.image }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: jazzy
+            image: ros:jazzy-ros-base-noble
+          - distro: lyrical
+            image: ros:lyrical-ros-base-resolute
 
     defaults:
       run:
         shell: bash
 
     env:
-      ROS_DISTRO: jazzy
+      ROS_DISTRO: ${{ matrix.distro }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Install system dependencies
-        run: |
-          apt-get update
-          apt-get install -y qtbase5-dev
-
       - name: Install package dependencies
         run: |
+          apt-get update
           rosdep update
           rosdep install \
             --from-paths . plugin/frontier_exploration_ros2_rviz \
             --ignore-src \
             --rosdistro "$ROS_DISTRO" \
-            -r \
             -y
 
       - name: Build core package
